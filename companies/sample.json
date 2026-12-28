@@ -1,7 +1,7 @@
 {
   "company": {"name": "Sample Trading Co", "abbr": "STC", "country": "Guyana", "currency": "GYD", "currency_symbol": "G$", "timezone": "America/Guyana"},
   "settings": {
-    "due_days": 7, "bill_ahead_days": 0, "auto_bill": 0, "submit_invoices": 1,
+    "due_days": 7, "bill_ahead_days": 0, "auto_bill": 0, "submit_invoices": 1, "invoice_after_install": 1,
     "vat_registered": 1, "vat_number": "SAMPLE-000000", "vat_rate": 14,
     "brand_name": "Sample Trading Co", "tagline": "Software, hardware and marketing", "brand_color": "#1F4E79",
     "address": "1 Example Street\nGeorgetown, Guyana", "contact_line": "billing@example.com",
