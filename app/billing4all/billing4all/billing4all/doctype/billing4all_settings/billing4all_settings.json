@@ -1,0 +1,270 @@
+{
+ "actions": [],
+ "creation": "2026-12-28 16:00:00",
+ "modified": "2026-12-28 23:30:00",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "name": "Billing4All Settings",
+ "module": "Billing4All",
+ "field_order": [
+  "company",
+  "due_days",
+  "bill_ahead_days",
+  "cb1",
+  "auto_bill",
+  "submit_invoices",
+  "sbv",
+  "vat_registered",
+  "vat_number",
+  "cbv",
+  "vat_rate",
+  "sbb",
+  "brand_name",
+  "tagline",
+  "brand_color",
+  "cbb",
+  "logo",
+  "address",
+  "contact_line",
+  "sbp",
+  "payment_instructions",
+  "quote_terms",
+  "footer",
+  "sbe",
+  "email_invoices",
+  "renewal_notice_days",
+  "staff_email",
+  "cbe",
+  "reminder_days",
+  "suspend_after_days",
+  "low_margin",
+  "sbn",
+  "notify_url",
+  "cbn",
+  "notify_secret"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "options": "Company",
+   "reqd": 1,
+   "label": "Company"
+  },
+  {
+   "fieldname": "due_days",
+   "fieldtype": "Int",
+   "default": "0",
+   "non_negative": 1,
+   "description": "Days after the invoice date.",
+   "label": "Days to pay"
+  },
+  {
+   "fieldname": "bill_ahead_days",
+   "fieldtype": "Int",
+   "default": "0",
+   "non_negative": 1,
+   "description": "Raises the invoice before the new period starts.",
+   "label": "Bill this many days ahead"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "auto_bill",
+   "fieldtype": "Check",
+   "label": "Bill automatically every night"
+  },
+  {
+   "fieldname": "submit_invoices",
+   "fieldtype": "Check",
+   "default": "1",
+   "description": "Untick to leave them as drafts for review.",
+   "label": "Submit invoices straight away"
+  },
+  {
+   "fieldname": "sbv",
+   "fieldtype": "Section Break",
+   "label": "VAT"
+  },
+  {
+   "fieldname": "vat_registered",
+   "fieldtype": "Check",
+   "description": "When unticked, no invoice carries VAT.",
+   "label": "VAT registered"
+  },
+  {
+   "fieldname": "vat_number",
+   "fieldtype": "Data",
+   "depends_on": "vat_registered",
+   "mandatory_depends_on": "vat_registered",
+   "label": "VAT registration number"
+  },
+  {
+   "fieldname": "cbv",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "vat_rate",
+   "fieldtype": "Percent",
+   "default": "14",
+   "label": "VAT rate"
+  },
+  {
+   "fieldname": "sbb",
+   "fieldtype": "Section Break",
+   "label": "Branding"
+  },
+  {
+   "fieldname": "brand_name",
+   "fieldtype": "Data",
+   "label": "Brand name"
+  },
+  {
+   "fieldname": "tagline",
+   "fieldtype": "Data",
+   "label": "Tagline"
+  },
+  {
+   "fieldname": "brand_color",
+   "fieldtype": "Color",
+   "default": "#1F4E79",
+   "label": "Brand color"
+  },
+  {
+   "fieldname": "cbb",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "logo",
+   "fieldtype": "Attach Image",
+   "label": "Logo"
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Small Text",
+   "label": "Address"
+  },
+  {
+   "fieldname": "contact_line",
+   "fieldtype": "Data",
+   "label": "Contact line"
+  },
+  {
+   "fieldname": "sbp",
+   "fieldtype": "Section Break",
+   "label": "Text on invoices and quotes"
+  },
+  {
+   "fieldname": "payment_instructions",
+   "fieldtype": "Small Text",
+   "label": "Payment instructions"
+  },
+  {
+   "fieldname": "quote_terms",
+   "fieldtype": "Small Text",
+   "label": "Terms on quotes"
+  },
+  {
+   "fieldname": "footer",
+   "fieldtype": "Small Text",
+   "label": "Footer"
+  },
+  {
+   "fieldname": "sbe",
+   "fieldtype": "Section Break",
+   "label": "Emails and overdue accounts"
+  },
+  {
+   "fieldname": "email_invoices",
+   "fieldtype": "Check",
+   "label": "Email each invoice to the customer"
+  },
+  {
+   "fieldname": "renewal_notice_days",
+   "fieldtype": "Int",
+   "default": "0",
+   "non_negative": 1,
+   "description": "For terms longer than a month. Zero sends none.",
+   "label": "Tell customers this many days before a renewal"
+  },
+  {
+   "fieldname": "staff_email",
+   "fieldtype": "Data",
+   "options": "Email",
+   "label": "Send the daily summary to"
+  },
+  {
+   "fieldname": "cbe",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reminder_days",
+   "fieldtype": "Data",
+   "description": "For example 1, 7, 14. Leave empty to send none.",
+   "label": "Remind when overdue by (days)"
+  },
+  {
+   "fieldname": "suspend_after_days",
+   "fieldtype": "Int",
+   "default": "0",
+   "non_negative": 1,
+   "description": "Suspends the subscriptions on the unpaid invoice, and resumes them once it is paid. Zero never suspends.",
+   "label": "Suspend when overdue by (days)"
+  },
+  {
+   "fieldname": "low_margin",
+   "fieldtype": "Percent",
+   "default": "10",
+   "label": "Flag a margin below"
+  },
+  {
+   "fieldname": "sbn",
+   "fieldtype": "Section Break",
+   "label": "Notices to other systems"
+  },
+  {
+   "fieldname": "notify_url",
+   "fieldtype": "Data",
+   "description": "Every billing event is posted here. Leave empty to send none.",
+   "label": "Address to notify"
+  },
+  {
+   "fieldname": "cbn",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "notify_secret",
+   "fieldtype": "Password",
+   "description": "Used to sign each notice, so the receiver can check it came from here.",
+   "mandatory_depends_on": "notify_url",
+   "label": "Signing secret"
+  }
+ ],
+ "links": [],
+ "states": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1
+  }
+ ],
+ "issingle": 1,
+ "track_changes": 1
+}
