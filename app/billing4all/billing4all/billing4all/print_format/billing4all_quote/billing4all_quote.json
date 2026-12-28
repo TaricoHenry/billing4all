@@ -1,0 +1,20 @@
+{
+ "doctype": "Print Format",
+ "name": "Billing4All Quote",
+ "module": "Billing4All",
+ "doc_type": "Quotation",
+ "standard": "Yes",
+ "custom_format": 1,
+ "disabled": 0,
+ "print_format_type": "Jinja",
+ "creation": "2026-12-28 12:00:00",
+ "modified": "2026-12-28 19:00:00",
+ "owner": "Administrator",
+ "modified_by": "Administrator",
+ "html": "{% include \"billing4all/templates/print/document.html\" %}",
+ "margin_top": 12,
+ "margin_bottom": 12,
+ "margin_left": 12,
+ "margin_right": 12,
+ "pdf_generator": "wkhtmltopdf"
+}

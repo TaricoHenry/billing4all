@@ -1,0 +1,48 @@
+{#- One layout for quotes, invoices and credit notes. Everything about the company comes from Billing4All Settings. -#}
+{%- set s = frappe.get_cached_doc("Billing4All Settings") -%}
+{%- set c = s.brand_color or "#3A3A3A" -%}
+{%- set quote = doc.doctype == "Quotation" -%}
+{%- if quote %}{% set title = "Quotation" %}{% elif doc.is_return %}{% set title = "Credit Note" %}{% elif s.vat_registered %}{% set title = "Tax Invoice" %}{% else %}{% set title = "Invoice" %}{% endif -%}
+<style>
+.bh{font-family:Helvetica,Arial,sans-serif;color:#333;font-size:12px;line-height:1.45}
+.bh table{width:100%;border-collapse:collapse}.bh td,.bh th{vertical-align:top}
+.bh .title{font-size:30px;line-height:1.2;color:#333}.bh .muted{color:#777}
+.bh .r,.bh .lines th.r{text-align:right;white-space:nowrap}.bh .lines{margin-top:28px}
+.bh .lines th{background:{{ c }} !important;color:#fff !important;padding:7px 10px;text-align:left;font-weight:normal}
+.bh .lines td{padding:7px 10px;border-bottom:1px solid #e5e5e5}
+.bh .meta{width:auto;margin:14px 0 0 auto}.bh .meta td{padding:2px 0 2px 24px;text-align:right}
+.bh .tot td{padding:4px 10px}.bh .due td{font-weight:bold;font-size:14px;border-top:2px solid {{ c }}}
+</style>
+<div class="bh">
+<table><tr>
+<td style="width:55%">{% if s.logo %}<img src="{{ s.logo }}" style="max-height:110px;max-width:240px"><br><br>{% endif %}
+<b>{{ (s.brand_name or doc.company) | e }}</b>{% if s.tagline %}<br><span class="muted">{{ s.tagline | e }}</span>{% endif %}
+{% if s.address %}<br>{{ s.address | e | replace("\n","<br>") }}{% endif %}{% if s.contact_line %}<br>{{ s.contact_line | e | replace("\n","<br>") }}{% endif %}
+{% if s.vat_registered %}<br>VAT Reg. No. {{ (s.vat_number or "") | e }}{% endif %}</td>
+<td class="r"><span class="title">{{ title }}</span>
+{% if doc.docstatus == 0 %}<br><b>DRAFT</b>{% elif doc.docstatus == 2 %}<br><b>CANCELLED</b>{% endif %}
+<table class="meta"><tr><td class="muted">Number:</td><td>{{ doc.name }}</td></tr>
+<tr><td class="muted">Date:</td><td>{{ doc.get_formatted("transaction_date" if quote else "posting_date") }}</td></tr>
+{% if quote and doc.valid_till %}<tr><td class="muted">Valid until:</td><td>{{ doc.get_formatted("valid_till") }}</td></tr>{% endif %}
+{% if not quote and not doc.is_return %}<tr><td class="muted">Due:</td><td>{{ doc.get_formatted("due_date") }}</td></tr>{% endif %}</table></td>
+</tr></table>
+<br>
+{%- set phone = doc.contact_mobile or (frappe.db.get_value("Contact", doc.contact_person, "phone") if doc.contact_person else "") %}
+<table><tr><td style="width:27%"><span class="muted">Bill To:</span><br><b>{{ doc.customer_name | e }}</b>{% if phone %}<br>{{ phone | e }}{% endif %}{% if doc.get("tax_id") %}<br>TIN/VAT: {{ doc.tax_id | e }}{% endif %}</td>
+<td>{% if doc.address_display %}<span class="muted">Address:</span><br>{{ doc.address_display }}{% endif %}</td></tr></table>
+<table class="lines"><thead><tr><th>Item</th><th class="r">Quantity</th><th class="r">Rate</th>{% if s.vat_registered %}<th>VAT</th>{% endif %}<th class="r">Amount</th></tr></thead><tbody>
+{% for row in doc.items %}{% set note = (row.description or "") | striptags %}<tr><td><b>{{ row.item_name | e }}</b>
+{%- if quote and row.billing_plan %}<br><span class="muted">Subscription, {{ row.term_months }} month{{ "" if row.term_months == "1" else "s" }}</span>{% endif %}
+{%- if note and note not in (row.item_name, row.item_code) %}<br><span class="muted">{{ note | e }}</span>{% endif %}</td>
+<td class="r">{{ row.get_formatted("qty", doc) }}</td><td class="r">{{ row.get_formatted("net_rate", doc) }}</td>
+{% if s.vat_registered %}<td>{{ row.vat_treatment or "" }}</td>{% endif %}<td class="r">{{ row.get_formatted("net_amount", doc) }}</td></tr>{% endfor %}
+</tbody></table><br>
+<table><tr><td style="width:55%">{% if not quote and s.payment_instructions and not doc.is_return %}<span class="muted">How to pay:</span><br>{{ s.payment_instructions | e | replace("\n","<br>") }}{% endif %}</td>
+<td><table class="tot">{% if doc.taxes %}<tr><td class="muted">Total before VAT:</td><td class="r">{{ doc.get_formatted("net_total") }}</td></tr>
+{% for t in doc.taxes %}<tr><td class="muted">{{ t.description | striptags | e }}:</td><td class="r">{{ t.get_formatted("tax_amount", doc) }}</td></tr>{% endfor %}{% endif %}
+<tr><td><b>Total:</b></td><td class="r"><b>{{ doc.get_formatted("grand_total") }}</b></td></tr>
+{% if not quote and doc.docstatus == 1 and not doc.is_return %}<tr><td class="muted">Paid:</td><td class="r">{{ frappe.format_value(doc.grand_total - doc.outstanding_amount, {"fieldtype":"Currency","options":doc.currency}) }}</td></tr>
+<tr class="due"><td>Balance due:</td><td class="r">{{ doc.get_formatted("outstanding_amount") }}</td></tr>{% endif %}</table></td></tr></table>
+{% if quote and (doc.terms or s.quote_terms) %}<br><span class="muted">Terms:</span><br>{{ doc.terms or (s.quote_terms | e | replace("\n","<br>")) }}{% endif %}
+{% if s.footer %}<br><p class="muted">{{ s.footer | e }}</p>{% endif %}
+</div>
