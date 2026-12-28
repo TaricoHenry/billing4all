@@ -1,0 +1,260 @@
+{
+ "actions": [],
+ "creation": "2026-12-28 16:00:00",
+ "modified": "2026-12-28 23:30:00",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "name": "Billing Subscription",
+ "module": "Billing4All",
+ "field_order": [
+  "naming_series",
+  "customer",
+  "plan",
+  "term_months",
+  "quantity",
+  "cb1",
+  "status",
+  "start_date",
+  "end_date",
+  "reference",
+  "sb2",
+  "use_custom_price",
+  "custom_price",
+  "sb3",
+  "periods_billed",
+  "cb3",
+  "suspended_for_debt",
+  "renewal_noticed_for",
+  "next_bill_date",
+  "billed_through",
+  "sb4",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "options": "SUBS-.#####",
+   "default": "SUBS-.#####",
+   "hidden": 1,
+   "label": "Series"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "options": "Customer",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Customer"
+  },
+  {
+   "fieldname": "plan",
+   "fieldtype": "Link",
+   "options": "Billing Plan",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Plan"
+  },
+  {
+   "fieldname": "term_months",
+   "fieldtype": "Select",
+   "options": "1\n3\n6\n12",
+   "default": "1",
+   "reqd": 1,
+   "in_list_view": 1,
+   "label": "Term (months)"
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Int",
+   "default": "1",
+   "reqd": 1,
+   "non_negative": 1,
+   "in_list_view": 1,
+   "description": "Seats added are charged for the rest of the paid period. Seats removed stop being charged from the next period.",
+   "label": "Quantity (seats)"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "options": "Active\nSuspended\nCancelled",
+   "default": "Active",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status"
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "reqd": 1,
+   "default": "Today",
+   "label": "Start date"
+  },
+  {
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "description": "No period starting on or after this date is billed.",
+   "label": "End date"
+  },
+  {
+   "fieldname": "reference",
+   "fieldtype": "Data",
+   "description": "For example the supplier's subscription ID or the serial number.",
+   "label": "Reference"
+  },
+  {
+   "fieldname": "sb2",
+   "fieldtype": "Section Break",
+   "label": "Price"
+  },
+  {
+   "fieldname": "use_custom_price",
+   "fieldtype": "Check",
+   "permlevel": 1,
+   "label": "Use custom price"
+  },
+  {
+   "fieldname": "custom_price",
+   "fieldtype": "Currency",
+   "permlevel": 1,
+   "depends_on": "use_custom_price",
+   "non_negative": 1,
+   "description": "For one unit, before VAT. Zero is allowed.",
+   "label": "Custom price per term"
+  },
+  {
+   "fieldname": "sb3",
+   "fieldtype": "Section Break",
+   "label": "Billing"
+  },
+  {
+   "fieldname": "periods_billed",
+   "fieldtype": "Int",
+   "default": "0",
+   "read_only": 1,
+   "no_copy": 1,
+   "label": "Periods billed"
+  },
+  {
+   "fieldname": "cb3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "suspended_for_debt",
+   "fieldtype": "Check",
+   "read_only": 1,
+   "no_copy": 1,
+   "description": "Resumes by itself once the invoice is paid.",
+   "label": "Suspended for non-payment"
+  },
+  {
+   "fieldname": "renewal_noticed_for",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "no_copy": 1,
+   "label": "Renewal noticed for"
+  },
+  {
+   "fieldname": "next_bill_date",
+   "fieldtype": "Date",
+   "read_only": 1,
+   "no_copy": 1,
+   "in_list_view": 1,
+   "label": "Next bill date"
+  },
+  {
+   "fieldname": "billed_through",
+   "fieldtype": "Date",
+   "read_only": 1,
+   "no_copy": 1,
+   "label": "Billed through"
+  },
+  {
+   "fieldname": "sb4",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "links": [],
+ "states": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "print": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
+  },
+  {
+   "role": "Accounts User",
+   "permlevel": 1,
+   "read": 1
+  },
+  {
+   "role": "Billing Staff",
+   "read": 1,
+   "report": 1
+  },
+  {
+   "role": "Billing Staff",
+   "permlevel": 1,
+   "read": 1
+  }
+ ],
+ "autoname": "naming_series:",
+ "naming_rule": "By \"Naming Series\" field",
+ "track_changes": 1,
+ "title_field": "customer"
+}
