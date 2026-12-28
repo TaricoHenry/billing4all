@@ -103,6 +103,8 @@ def staff_summary(today, result=None):
         "Could not be billed": [link("Customer", c) for c in result.get("failed", [])],
         "Invoices raised": [link("Sales Invoice", i) for i in result.get("invoices", [])],
         "Suspended for non-payment": [link("Billing Subscription", s) for s in result.get("suspended", [])],
+        "Waiting to be installed, then invoiced": [f"{link('Quotation', q.name)} {escape_html(q.customer_name or '')}, accepted {formatdate(q.accepted_on)}"
+            for q in frappe.get_all("Quotation", {"docstatus": 1, "work_status": "To install"}, ["name", "customer_name", "accepted_on"], order_by="accepted_on")],
         "Overdue": [f"{link('Sales Invoice', i.name)} {escape_html(i.customer)}: {money(i.outstanding_amount)}, "
                     f"{date_diff(today, i.due_date)} days" for i in overdue_invoices(today)],
         "Renewing in the next 30 days": [f"{link('Billing Subscription', s.name)} {escape_html(s.customer)}: {escape_html(s.plan)} "
