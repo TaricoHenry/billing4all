@@ -16,7 +16,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, flt, getdate, nowdate
 
-from billing4all import billing, quotes
+from billing4all import billing, emails, quotes
 
 TRIES = 8
 MANAGERS = {"Billing API", "Accounts Manager", "System Manager"}
@@ -136,6 +136,28 @@ def get_account(customer):
         "subscriptions": [describe(frappe.get_doc("Billing Subscription", n)) for n in frappe.get_all(
             "Billing Subscription", {"customer": customer}, order_by="name", pluck="name")],
     }
+
+
+@frappe.whitelist(methods=["GET", "POST"])
+def list_unpaid_invoices(overdue_only=0):
+    """For a system that sends its own reminders. Oldest first, with who to contact."""
+    check_access()
+    due = {"due_date": ("<", nowdate())} if cint(overdue_only) else {}
+    rows = frappe.get_all(
+        "Sales Invoice", {"company": billing.settings().company, "docstatus": 1, "is_return": 0, "outstanding_amount": (">", 0), **due},
+        ["name as invoice", "customer", "customer_name", "status", "posting_date", "due_date", "currency", "grand_total",
+         "outstanding_amount", "contact_mobile"], order_by="due_date, name")
+    today = getdate(nowdate())
+    for row in rows:
+        row.days_overdue = max((today - getdate(row.due_date)).days, 0)
+        row.email = emails.address_of(row.customer)
+        row.phone = row.pop("contact_mobile") or phone_of(row.customer)
+    return rows
+
+
+def phone_of(customer):
+    contact = frappe.db.get_value("Customer", customer, "customer_primary_contact")
+    return frappe.db.get_value("Contact", contact, "mobile_no") or frappe.db.get_value("Contact", contact, "phone") if contact else None
 
 
 def describe(sub):
@@ -344,9 +366,25 @@ def create_quote(customer, items, valid_till=None):
 
 @action
 def accept_quote(quote):
+    """The work now waits to be installed. Nothing is invoiced yet, unless the settings say to invoice on acceptance."""
+    return on_quote(quote, quotes.accept(checked(quote)), _("Accepted"))
+
+
+@action
+def mark_installed(quote, installed_on=None):
+    """Starts the subscriptions on the quote and raises the invoice."""
+    return on_quote(quote, quotes.installed(checked(quote), installed_on), _("Installed"))
+
+
+def checked(quote):
     if not frappe.db.exists("Quotation", quote):
         raise frappe.DoesNotExistError(_("Quote {0} does not exist.").format(quote))
-    return quotes.accept(quote)
+    return quote
+
+
+def on_quote(name, answer, text):
+    note(frappe.get_doc("Quotation", name), text)
+    return answer
 
 
 def item_rows(items, plans=False):
