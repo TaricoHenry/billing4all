@@ -1,0 +1,55 @@
+# Local test system. See README.md. Not for production: the passwords here are for this computer only.
+name: billing4all
+x-app: &app
+  image: billing4all:dev
+  restart: unless-stopped
+  volumes:
+    - sites:/home/frappe/frappe-bench/sites
+    - logs:/home/frappe/frappe-bench/logs
+    - ../app/billing4all:/home/frappe/frappe-bench/apps/billing4all:ro
+    - ../companies:/companies:ro
+  depends_on:
+    configurator: {condition: service_completed_successfully}
+services:
+  db:
+    image: mariadb:11.8
+    command: [--character-set-server=utf8mb4, --collation-server=utf8mb4_unicode_ci, --skip-character-set-client-handshake]
+    environment: {MARIADB_ROOT_PASSWORD: local-only}
+    volumes: [db:/var/lib/mysql]
+    healthcheck:
+      test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+      interval: 3s
+      retries: 40
+  redis: {image: redis:7-alpine}
+  configurator:
+    <<: *app
+    restart: "no"
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_started}
+    entrypoint: [bash, -c]
+    command:
+      - |
+        ls -1 apps > sites/apps.txt
+        bench set-config -g db_host db
+        bench set-config -gp db_port 3306
+        for q in cache queue socketio; do bench set-config -g redis_$$q redis://redis:6379; done
+        bench set-config -gp socketio_port 9000
+  backend: {<<: *app}
+  websocket:
+    <<: *app
+    command: [node, /home/frappe/frappe-bench/apps/frappe/socketio.js]
+  worker:
+    <<: *app
+    command: [bench, worker, --queue, "long,default,short"]
+  scheduler:
+    <<: *app
+    command: [bench, schedule]
+  frontend:
+    <<: *app
+    command: [nginx-entrypoint.sh]
+    environment: {BACKEND: "backend:8000", SOCKETIO: "websocket:9000", FRAPPE_SITE_NAME_HEADER: $$host}
+    ports: ["127.0.0.1:8080:8080"]
+    networks: {default: {aliases: [sample.localhost, test.localhost, company.localhost]}}  # PDFs load their styles from the site address
+    depends_on: [backend, websocket]
+volumes: {db: {}, sites: {}, logs: {}}
