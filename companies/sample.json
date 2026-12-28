@@ -1,0 +1,36 @@
+{
+  "company": {"name": "Sample Trading Co", "abbr": "STC", "country": "Guyana", "currency": "GYD", "currency_symbol": "G$", "timezone": "America/Guyana"},
+  "settings": {
+    "due_days": 7, "bill_ahead_days": 0, "auto_bill": 0, "submit_invoices": 1,
+    "vat_registered": 1, "vat_number": "SAMPLE-000000", "vat_rate": 14,
+    "brand_name": "Sample Trading Co", "tagline": "Software, hardware and marketing", "brand_color": "#1F4E79",
+    "address": "1 Example Street\nGeorgetown, Guyana", "contact_line": "billing@example.com",
+    "payment_instructions": "Pay by cash at our office or by Mobile Money. Quote the invoice number.",
+    "quote_terms": "Quotations are valid for 30 days from the date of issue.",
+    "footer": "Sample data for testing only."
+  },
+  "business_lines": [
+    {"line_name": "Subscriptions", "vat_treatment": "Exempt", "on_resume": "Charge the missed periods too"},
+    {"line_name": "Hardware", "vat_treatment": "Standard"},
+    {"line_name": "Marketing Services", "vat_treatment": "Standard"},
+    {"line_name": "Shipping", "vat_treatment": "Standard"}
+  ],
+  "items": [
+    {"item_code": "Office Suite Basic licence", "business_line": "Subscriptions"},
+    {"item_code": "Office Suite Standard licence", "business_line": "Subscriptions"},
+    {"item_code": "Laptop 13 inch", "business_line": "Hardware"},
+    {"item_code": "Social Media Management", "business_line": "Marketing Services"},
+    {"item_code": "Logo Design", "business_line": "Marketing Services"},
+    {"item_code": "Air Freight", "business_line": "Shipping"}
+  ],
+  "plans": [
+    {"plan_name": "Office Suite Basic", "item": "Office Suite Basic licence", "prices": [
+      {"term_months": "1", "price": 2000, "cost": 1600}, {"term_months": "3", "price": 5900, "cost": 4800},
+      {"term_months": "6", "price": 11500, "cost": 9600}, {"term_months": "12", "price": 22000, "cost": 18000}]},
+    {"plan_name": "Office Suite Standard", "item": "Office Suite Standard licence", "prices": [
+      {"term_months": "1", "price": 4000, "cost": 3200}, {"term_months": "12", "price": 44000, "cost": 36000}]},
+    {"plan_name": "Social Media Management", "item": "Social Media Management", "prices": [
+      {"term_months": "1", "price": 60000}, {"term_months": "3", "price": 170000}]}
+  ],
+  "payment_methods": ["Cash", "Mobile Money", "Bank Transfer"]
+}
