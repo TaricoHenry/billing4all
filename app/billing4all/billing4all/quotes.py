@@ -1,11 +1,14 @@
-"""One-off quotes. A quote can mix one-off sales and subscriptions. Accepting it starts the subscriptions and
-raises one invoice for the lot."""
+"""One-off quotes. A quote can mix one-off sales and subscriptions. An accepted quote waits until the work is
+installed; that starts the subscriptions and raises one invoice for the lot. A company that wants its money first
+can untick "Invoice after installation", and the invoice then goes out on acceptance."""
 
 import frappe
 from frappe import _
 from frappe.utils import cint, flt, getdate, now_datetime, nowdate
 
 from billing4all import billing, events, vat
+
+TO_INSTALL, INSTALLED = "To install", "Installed"
 
 
 def prepare(doc, method=None):
@@ -38,16 +41,33 @@ def accept(name):
     if quote.docstatus != 1:
         frappe.throw(_("Submit the quote before accepting it."))
     if quote.get("accepted_on"):
-        frappe.throw(_("This quote was already accepted. See invoice {0}.").format(quote.accepted_invoice))
+        frappe.throw(_("This quote was already accepted."))
     if quote.status in ("Lost", "Ordered", "Partially Ordered"):
         frappe.throw(_("This quote is marked {0}.").format(quote.status))
     if quote.valid_till and getdate(quote.valid_till) < getdate(nowdate()):
         frappe.throw(_("This quote expired on {0}. Make a new one.").format(frappe.format(quote.valid_till, "Date")))
-    company = billing.settings().company
+    conf = billing.settings()
+    company = conf.company
     if quote.company != company or quote.currency != frappe.get_cached_value("Company", company, "default_currency"):
         frappe.throw(_("Only quotes from {0} in its own currency can be accepted here.").format(company))
 
     customer = customer_for(quote)
+    quote.db_set({"accepted_on": now_datetime(), "work_status": TO_INSTALL, "accepted_customer": customer, "status": "Ordered"})
+    events.queue("quote.accepted", quote, customer=customer)
+    if not conf.invoice_after_install:
+        return installed(name)
+    return {"quotation": name, "customer": customer, "invoice": None, "subscriptions": []}
+
+
+def installed(name, day=None):
+    """The work is done: start the subscriptions from that day and invoice everything on the quote."""
+    frappe.db.sql("select name from tabQuotation where name = %s for update", name)
+    quote = frappe.get_doc("Quotation", name)
+    if quote.docstatus != 1 or quote.work_status != TO_INSTALL:
+        frappe.throw(_("This quote is not waiting to be installed."))
+    day, customer = getdate(day or nowdate()), quote.accepted_customer
+    if not getdate(quote.accepted_on) <= day <= getdate(nowdate()):
+        frappe.throw(_("The installation date must be between the day the quote was accepted and today."))
     subscriptions, charges = [], []
     for row in quote.items:
         price = flt(row.net_rate, 2)  # after any discount on the quote
@@ -55,7 +75,7 @@ def accept(name):
             listed = frappe.get_cached_doc("Billing Plan", row.billing_plan).price_for(row.term_months)
             custom = not listed or flt(listed.price) != price
             doc = {"doctype": "Billing Subscription", "customer": customer, "plan": row.billing_plan,
-                   "term_months": row.term_months, "quantity": cint(row.qty), "start_date": nowdate(),
+                   "term_months": row.term_months, "quantity": cint(row.qty), "start_date": day,
                    "use_custom_price": cint(custom), "custom_price": price if custom else 0,
                    "notes": f"From quote {quote.name}"}
             subscriptions.append(frappe.get_doc(doc).insert(ignore_permissions=True).name)
@@ -64,9 +84,8 @@ def accept(name):
                    "rate": price, "title": row.item_name, "description": row.description, "quotation": quote.name}
             charges.append(frappe.get_doc(doc).insert(ignore_permissions=True).name)
     invoice = billing.bill_customer(customer, getdate(nowdate()), {"subscriptions": subscriptions, "charges": charges})
-    quote.db_set({"accepted_on": now_datetime(), "accepted_invoice": invoice, "status": "Ordered"})
-    quote.add_comment("Info", _("Accepted. Invoice {0}.").format(invoice))
-    events.queue("quote.accepted", quote, customer=customer, invoice=invoice, subscriptions=subscriptions)
+    quote.db_set({"work_status": INSTALLED, "accepted_invoice": invoice})
+    events.queue("quote.installed", quote, customer=customer, invoice=invoice, subscriptions=subscriptions)
     return {"quotation": quote.name, "customer": customer, "invoice": invoice, "subscriptions": subscriptions}
 
 

@@ -34,8 +34,13 @@ def ensure():
             "Quotation": [
                 {"fieldname": "accepted_on", "label": "Accepted on", "fieldtype": "Datetime", "insert_after": "valid_till",
                  "read_only": 1, "no_copy": 1, "allow_on_submit": 1},
+                {"fieldname": "work_status", "label": "Work", "fieldtype": "Select", "options": "\nTo install\nInstalled",
+                 "insert_after": "accepted_on", "read_only": 1, "no_copy": 1, "allow_on_submit": 1, "in_list_view": 1,
+                 "in_standard_filter": 1, "depends_on": "accepted_on"},
+                {"fieldname": "accepted_customer", "label": "Billed to", "fieldtype": "Link", "options": "Customer",
+                 "insert_after": "work_status", "read_only": 1, "no_copy": 1, "allow_on_submit": 1, "hidden": 1},
                 {"fieldname": "accepted_invoice", "label": "Invoice", "fieldtype": "Link", "options": "Sales Invoice",
-                 "insert_after": "accepted_on", "read_only": 1, "no_copy": 1, "allow_on_submit": 1},
+                 "insert_after": "accepted_customer", "read_only": 1, "no_copy": 1, "allow_on_submit": 1},
             ],
             "Quotation Item": [
                 {"fieldname": "billing_plan", "label": "Subscription plan", "fieldtype": "Link", "options": "Billing Plan",
