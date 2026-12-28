@@ -16,7 +16,8 @@ A shared base for subscription billing, quotes and accounting, on standard ERPNe
 - **Billing subscription** is a customer on a plan, with a quantity and an optional custom price. Periods are counted from the start date and billed in advance. Seats added part way are charged by the day for the rest of the period; seats removed stop at the next period.
 - **Prices** are changed on the plan. New sales use the new price at once and existing customers get it from their next invoice. A custom price on a subscription keeps one customer apart from the list.
 - **Suspending** stops the billing. On resume, the business line decides if the missed periods are charged or only the days from today.
-- **Quotes** are ordinary Quotations and can mix one-off sales, free lines and subscriptions. "Accept and invoice" starts the subscriptions and raises one invoice. Only the subscriptions renew.
+- **Quotes** are ordinary Quotations and can mix one-off sales, free lines and subscriptions. "Customer accepted" puts the work on the list to install. "Installed, send invoice" starts the subscriptions and issues one invoice. Only the subscriptions renew. A company can choose to invoice on acceptance instead.
+- **Invoice status** follows the money by itself: Draft, Unpaid (issued, nothing paid yet), Partly Paid, Paid, Overdue or Cancelled. Recording a payment is what marks an invoice paid.
 - **One-off sales** are ordinary Sales Invoices. They get their VAT the same way.
 - **The bill run** makes one invoice per customer for everything due. It never bills a period twice. 
 - **The nightly work** bills what is due, sends overdue reminders, suspends for non-payment, tells customers about renewals and sends staff a summary. Each part is off until it is switched on in Billing4All Settings. A payment resumes what non-payment suspended, and never what staff suspended.

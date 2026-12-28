@@ -26,7 +26,9 @@ Send what it prints as the `Authorization` header. This user can call the action
 | `bill_customer_now` | `customer` |
 | `record_payment` | `customer`, `amount`, `method`, [`reference`, `invoice`, `received_on`] |
 | `create_quote` | `customer`, `items`, [`valid_till`] |
-| `accept_quote` | `quote` |
+| `accept_quote` | `quote`. The work then waits to be installed |
+| `mark_installed` | `quote`, [`installed_on`]. Starts the subscriptions and issues the invoice |
+| `list_unpaid_invoices` (GET also works) | [`overdue_only`]. Every unpaid invoice with the amount left, days overdue, email and phone, for a system that sends its own reminders |
 
 An item is `{"item": "Laptop 13 inch", "quantity": 1, "rate": 300000}`. On a quote it can also be `{"plan": "Office Suite Basic", "term_months": 12, "quantity": 5}`, with an optional `rate`. `name` and `description` change the wording on paper.
 
@@ -44,7 +46,7 @@ curl https://<site>/api/method/billing4all.api.suspend_subscription \
 ## Notices
 Set the address and a signing secret in Billing4All Settings. Each notice is a POST with `{"event", "at", "data"}`.
 
-Events: `subscription.created`, `subscription.suspended`, `subscription.resumed`, `subscription.cancelled`, `subscription.quantity_changed`, `invoice.created`, `invoice.credited`, `invoice.paid`, `payment.received`, `quote.accepted`.
+Events: `subscription.created`, `subscription.suspended`, `subscription.resumed`, `subscription.cancelled`, `subscription.quantity_changed`, `invoice.created`, `invoice.credited`, `invoice.paid`, `payment.received`, `quote.accepted`, `quote.installed`.
 
 - Check `X-Billing-Signature`: it is `sha256=` and the HMAC-SHA256 of the raw body with the secret.
 - Answer with any 2xx code. Otherwise it is sent again after 2, 4, 8 minutes and so on, up to every 6 hours, 20 times.
