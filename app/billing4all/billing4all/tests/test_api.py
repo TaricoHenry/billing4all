@@ -153,19 +153,57 @@ class TestApi(unittest.TestCase):
         quote = self.quote()
         self.assertEqual(getdate(quote["valid_till"]), getdate(add_days(self.today, 30)))
         self.assertEqual((quote["net_total"], quote["vat"]), (33000, 1540))
-        done = api.accept_quote(quote["quote"])
+        self.assertIsNone(api.accept_quote(quote["quote"])["invoice"])  # nothing to pay before the work is done
+        self.assertEqual(frappe.db.count("Sales Invoice", {"customer": self.customer}), 0)
+        done = api.mark_installed(quote["quote"])
         inv = frappe.get_doc("Sales Invoice", done["invoice"])
         self.assertEqual((inv.grand_total, len(inv.items), len(done["subscriptions"])), (34540, 3, 1))
         self.assertIn("Free logo", [r.item_name for r in inv.items])
         self.assertEqual(frappe.db.get_value("Quotation", quote["quote"], "status"), "Ordered")
         renewal = self.lines(billing.bill_customer(self.customer, add_months(self.today, 12)))
         self.assertEqual([r.amount for r in renewal], [22000])  # only the subscription comes back
+        for again in (api.accept_quote, api.mark_installed):
+            with self.assertRaises(frappe.ValidationError):
+                again(quote["quote"])
+
+    def test_quote_must_be_accepted_before_it_is_installed(self):
+        quote = self.quote()["quote"]
         with self.assertRaises(frappe.ValidationError):
-            api.accept_quote(quote["quote"])
+            api.mark_installed(quote)
+        api.accept_quote(quote)
+        for day in (add_days(self.today, -1), add_days(self.today, 1)):
+            with self.assertRaises(frappe.ValidationError):
+                api.mark_installed(quote, day)
+
+    def test_company_can_invoice_on_acceptance(self):
+        frappe.db.set_single_value("Billing4All Settings", "invoice_after_install", 0)
+        try:
+            self.assertTrue(api.accept_quote(self.quote()["quote"])["invoice"])
+        finally:
+            frappe.db.rollback()
+            frappe.db.set_single_value("Billing4All Settings", "invoice_after_install", 1)
+            frappe.db.commit()
+
+    def test_unpaid_list_and_status_follow_the_money(self):
+        name = api.create_invoice(self.customer, [{"item": "Office Suite Basic licence", "rate": 2000}])["invoice"]
+
+        def seen():
+            return [(r.status, r.outstanding_amount, r.phone) for r in api.list_unpaid_invoices() if r.invoice == name]
+
+        self.assertEqual(seen(), [("Unpaid", 2000, "592 555 0100")])
+        api.record_payment(self.customer, 500, "Cash")
+        self.assertEqual(seen(), [("Partly Paid", 1500, "592 555 0100")])
+        frappe.db.set_value("Sales Invoice", name, "due_date", add_days(self.today, -3))
+        self.assertIn((name, 3), [(r.invoice, r.days_overdue) for r in api.list_unpaid_invoices(overdue_only=1)])
+        api.record_payment(self.customer, 1500, "Cash")
+        self.assertEqual(seen(), [])
+        self.assertEqual(frappe.db.get_value("Sales Invoice", name, "status"), "Paid")
+        self.assertIn("PAID", frappe.get_print("Sales Invoice", name, "Billing4All Invoice"))
 
     def test_quoted_price_stays_with_the_subscription(self):
         quote = api.create_quote(self.customer, [{"plan": BASIC, "term_months": 1, "rate": 1700, "quantity": 3}])
-        sub, = api.accept_quote(quote["quote"])["subscriptions"]
+        api.accept_quote(quote["quote"])
+        sub, = api.mark_installed(quote["quote"])["subscriptions"]
         self.assertEqual(frappe.get_doc("Billing Subscription", sub).unit_price(), 1700)
 
     def test_expired_and_draft_quotes_are_refused(self):
@@ -182,7 +220,8 @@ class TestApi(unittest.TestCase):
         quote = frappe.get_doc({"doctype": "Quotation", "quotation_to": "Lead", "party_name": lead.name, "company": "Sample Trading Co",
                                 "items": [{"item_code": "Logo Design", "qty": 1, "rate": 25000}]}).insert()
         quote.submit()
-        done = api.accept_quote(quote.name)
+        api.accept_quote(quote.name)
+        done = api.mark_installed(quote.name)
         self.assertEqual(frappe.db.get_value("Customer", done["customer"], "lead_name"), lead.name)
         self.assertEqual(frappe.db.get_value("Sales Invoice", done["invoice"], "grand_total"), 28500)
 

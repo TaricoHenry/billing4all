@@ -49,7 +49,7 @@ def act(name, **data):
 
 
 def check(label, good, detail=""):
-    print("ok  " if good else "FAIL", label, "" if good else detail)
+    print("ok  " if good else "FAIL", label, "" if good else detail, flush=True)
     check.failed += not good
 
 
@@ -88,6 +88,9 @@ def main():
     with ThreadPoolExecutor(3) as pool:
         answers = list(pool.map(lambda _: act("accept_quote", quote=quote["quote"]), range(3)))
     check("a quote accepted three times at once counts once", sorted(s for s, _ in answers) == [200, 417, 417], answers)
+    with ThreadPoolExecutor(3) as pool:
+        answers = list(pool.map(lambda _: act("mark_installed", quote=quote["quote"]), range(3)))
+    check("marked installed three times at once, invoiced once", sorted(s for s, _ in answers) == [200, 417, 417], answers)
     status, account = call("method/billing4all.api.get_account?customer=" + urllib.request.quote(who))
     want = 2000 + 4000 + 1140 + 22000 - 60
     check("the balance adds up", status == 200 and account["balance"] == want, account)
@@ -109,7 +112,7 @@ def main():
     order = [e for e in events if e.startswith("subscription.")]
     check("notices arrive in order", order[:4] == ["subscription.created", "subscription.suspended", "subscription.resumed", "subscription.quantity_changed"]
           and order[-1] == "subscription.cancelled", events)
-    check("invoice, payment and quote notices arrive", {"invoice.created", "payment.received", "quote.accepted"} <= set(events), events)
+    check("invoice, payment and quote notices arrive", {"invoice.created", "payment.received", "quote.accepted", "quote.installed"} <= set(events), events)
     ids = [r[0] for r in mine]
     check("sent oldest first", ids == sorted(ids, key=int), ids)
 
