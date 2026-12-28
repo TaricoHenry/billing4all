@@ -1,0 +1,114 @@
+{
+ "actions": [],
+ "creation": "2026-12-28 16:00:00",
+ "modified": "2026-12-28 23:30:00",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "name": "Billing Event",
+ "module": "Billing4All",
+ "field_order": [
+  "event",
+  "customer",
+  "reference_type",
+  "reference_name",
+  "status",
+  "attempts",
+  "next_try",
+  "sent_on",
+  "last_error",
+  "payload"
+ ],
+ "fields": [
+  {
+   "fieldname": "event",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Event"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "options": "Customer",
+   "in_list_view": 1,
+   "label": "Customer"
+  },
+  {
+   "fieldname": "reference_type",
+   "fieldtype": "Link",
+   "options": "DocType",
+   "label": "Reference type"
+  },
+  {
+   "fieldname": "reference_name",
+   "fieldtype": "Dynamic Link",
+   "options": "reference_type",
+   "in_list_view": 1,
+   "label": "Reference name"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "options": "Queued\nSent\nFailed",
+   "default": "Queued",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status"
+  },
+  {
+   "fieldname": "attempts",
+   "fieldtype": "Int",
+   "default": "0",
+   "in_list_view": 1,
+   "label": "Attempts"
+  },
+  {
+   "fieldname": "next_try",
+   "fieldtype": "Datetime",
+   "label": "Next try"
+  },
+  {
+   "fieldname": "sent_on",
+   "fieldtype": "Datetime",
+   "label": "Sent on"
+  },
+  {
+   "fieldname": "last_error",
+   "fieldtype": "Small Text",
+   "label": "Last error"
+  },
+  {
+   "fieldname": "payload",
+   "fieldtype": "Code",
+   "options": "JSON",
+   "label": "Payload"
+  }
+ ],
+ "links": [],
+ "states": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "report": 1,
+   "export": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "report": 1
+  }
+ ],
+ "autoname": "autoincrement",
+ "naming_rule": "Autoincrement"
+}
