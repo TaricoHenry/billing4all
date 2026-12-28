@@ -1,0 +1,164 @@
+{
+ "actions": [],
+ "creation": "2026-12-28 16:00:00",
+ "modified": "2026-12-28 23:30:00",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "name": "Billing Charge",
+ "module": "Billing4All",
+ "field_order": [
+  "customer",
+  "item",
+  "title",
+  "description",
+  "quantity",
+  "rate",
+  "cb1",
+  "status",
+  "subscription",
+  "period_start",
+  "period_end",
+  "quotation",
+  "invoice"
+ ],
+ "fields": [
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "options": "Customer",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Customer"
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "options": "Item",
+   "reqd": 1,
+   "in_list_view": 1,
+   "label": "Item"
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "description": "Leave empty to use the item's own name.",
+   "label": "Name on the invoice"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Float",
+   "default": "1",
+   "reqd": 1,
+   "label": "Quantity"
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Currency",
+   "reqd": 1,
+   "in_list_view": 1,
+   "non_negative": 1,
+   "label": "Rate"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "options": "Pending\nBilled\nCancelled",
+   "default": "Pending",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "read_only": 1,
+   "label": "Status"
+  },
+  {
+   "fieldname": "subscription",
+   "fieldtype": "Link",
+   "options": "Billing Subscription",
+   "read_only": 1,
+   "label": "Subscription"
+  },
+  {
+   "fieldname": "period_start",
+   "fieldtype": "Date",
+   "read_only": 1,
+   "label": "Period start"
+  },
+  {
+   "fieldname": "period_end",
+   "fieldtype": "Date",
+   "read_only": 1,
+   "label": "Period end"
+  },
+  {
+   "fieldname": "quotation",
+   "fieldtype": "Link",
+   "options": "Quotation",
+   "read_only": 1,
+   "label": "Quotation"
+  },
+  {
+   "fieldname": "invoice",
+   "fieldtype": "Link",
+   "options": "Sales Invoice",
+   "read_only": 1,
+   "no_copy": 1,
+   "label": "Invoice"
+  }
+ ],
+ "links": [],
+ "states": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "print": 1
+  },
+  {
+   "role": "Billing Staff",
+   "read": 1
+  }
+ ],
+ "autoname": "CHG-.#####",
+ "naming_rule": "Expression (old style)",
+ "track_changes": 1
+}
