@@ -1,17 +1,25 @@
 frappe.ui.form.on("Quotation", {
 	refresh(frm) {
-		if (frm.doc.docstatus === 1 && !frm.doc.accepted_on && ["Open", "Replied"].includes(frm.doc.status)) {
-			frm.add_custom_button(__("Accept and invoice"), () =>
-				frappe.confirm(__("Raise the invoice and start any subscriptions on this quote?"), () =>
+		const button = (label, question, action) =>
+			frm.add_custom_button(label, () =>
+				frappe.confirm(question, () =>
 					frappe.call({
-						method: "billing4all.api.accept_quote",
+						method: `billing4all.api.${action}`,
 						args: { quote: frm.doc.name },
 						type: "POST",
 						freeze: true,
-						callback: (r) => frappe.set_route("Form", "Sales Invoice", r.message.invoice),
+						callback: (r) => {
+							if (r.message.invoice) frappe.set_route("Form", "Sales Invoice", r.message.invoice);
+							else frm.reload_doc();
+						},
 					})
 				)
 			).addClass("btn-primary");
+		if (frm.doc.docstatus !== 1) return;
+		if (!frm.doc.accepted_on && ["Open", "Replied"].includes(frm.doc.status)) {
+			button(__("Customer accepted"), __("Mark this quote as accepted by the customer?"), "accept_quote");
+		} else if (frm.doc.work_status === "To install") {
+			button(__("Installed, send invoice"), __("Is the work done? This starts any subscriptions and issues the invoice."), "mark_installed");
 		}
 	},
 });
