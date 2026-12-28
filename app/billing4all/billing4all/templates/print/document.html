@@ -20,6 +20,7 @@
 {% if s.address %}<br>{{ s.address | e | replace("\n","<br>") }}{% endif %}{% if s.contact_line %}<br>{{ s.contact_line | e | replace("\n","<br>") }}{% endif %}
 {% if s.vat_registered %}<br>VAT Reg. No. {{ (s.vat_number or "") | e }}{% endif %}</td>
 <td class="r"><span class="title">{{ title }}</span>
+{% if not quote and doc.docstatus == 1 and not doc.is_return and doc.outstanding_amount <= 0 %}<br><b>PAID</b>{% endif %}
 {% if doc.docstatus == 0 %}<br><b>DRAFT</b>{% elif doc.docstatus == 2 %}<br><b>CANCELLED</b>{% endif %}
 <table class="meta"><tr><td class="muted">Number:</td><td>{{ doc.name }}</td></tr>
 <tr><td class="muted">Date:</td><td>{{ doc.get_formatted("transaction_date" if quote else "posting_date") }}</td></tr>
