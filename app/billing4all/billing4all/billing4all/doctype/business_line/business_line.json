@@ -1,0 +1,105 @@
+{
+ "actions": [],
+ "creation": "2026-12-28 16:00:00",
+ "modified": "2026-12-28 23:30:00",
+ "modified_by": "Administrator",
+ "owner": "Administrator",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "name": "Business Line",
+ "module": "Billing4All",
+ "field_order": [
+  "line_name",
+  "vat_treatment",
+  "on_resume",
+  "active",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "line_name",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1,
+   "label": "Name"
+  },
+  {
+   "fieldname": "vat_treatment",
+   "fieldtype": "Select",
+   "options": "Standard\nZero-rated\nExempt",
+   "default": "Standard",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "Used for every item in this line unless the item sets its own.",
+   "label": "VAT treatment"
+  },
+  {
+   "fieldname": "on_resume",
+   "fieldtype": "Select",
+   "options": "Charge from the resume date\nCharge the missed periods too",
+   "default": "Charge from the resume date",
+   "reqd": 1,
+   "description": "Choose the second when we still pay for the service while it is suspended, as with licences on a commitment.",
+   "label": "When a suspended subscription resumes"
+  },
+  {
+   "fieldname": "active",
+   "fieldtype": "Check",
+   "default": "1",
+   "in_list_view": 1,
+   "label": "Active"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  }
+ ],
+ "links": [],
+ "states": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "report": 1,
+   "print": 1
+  },
+  {
+   "role": "Billing Staff",
+   "read": 1
+  }
+ ],
+ "autoname": "field:line_name",
+ "naming_rule": "By fieldname",
+ "track_changes": 1,
+ "allow_rename": 1
+}
